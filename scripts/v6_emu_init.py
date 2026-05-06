@@ -308,6 +308,16 @@ CHECKPOINTS = {
 }
 checkpoint_hits = {va: 0 for va in CHECKPOINTS}
 
+# Const-pool wrapper: 0x18000a300(idx, _) — caches entries; calls inner
+# decryptor 0x180009ba0 on miss. ECX = idx, RAX_return = PyObject*.
+# Tracks (idx, ret_addr) on entry, captures RAX when RIP returns to ret_addr.
+CONST_POOL_WRAPPER_VA = 0x18000a300
+DECODER_RANGE = (0x180009ba0, 0x18000a300)  # decoder function bounds
+const_pool_calls = []   # finalized list of (idx, return_ptr)
+_pending_pool = []      # in-flight: list of (idx, ret_addr, entry_insn)
+# Per-call decoded byte runs: dict idx → list of (addr, byte) tuples
+decoded_runs = []       # list of (idx_at_time_of_write, addr, byte)
+
 
 def on_code(uc, addr, size, _):
     inst_count[0] += 1
@@ -335,6 +345,34 @@ def on_code(uc, addr, size, _):
                 rdx = uc.reg_read(UC_X86_REG_RDX)
                 rax = uc.reg_read(UC_X86_REG_RAX)
                 print(f"  [chk:{CHECKPOINTS[addr]:24}] insn={inst_count[0]} rcx=0x{rcx:x} rdx=0x{rdx:x} rax=0x{rax:x}")
+        # Const-pool wrapper entry: record (idx, ret_addr)
+        if addr == CONST_POOL_WRAPPER_VA:
+            idx = uc.reg_read(UC_X86_REG_RCX) & 0xff
+            rsp = uc.reg_read(UC_X86_REG_RSP)
+            try:
+                ret_addr = struct.unpack("<Q", uc.mem_read(rsp, 8))[0]
+            except Exception:
+                ret_addr = 0
+            _pending_pool.append((idx, ret_addr, inst_count[0]))
+        # Decryptor inner entry: ensure gate slot is non-zero so main path runs
+        if addr == 0x180009ba0:
+            try:
+                gate = struct.unpack("<Q", uc.mem_read(IMAGE_BASE + 0x590a0, 8))[0]
+                if gate == 0:
+                    uc.mem_write(IMAGE_BASE + 0x590a0, struct.pack("<Q", fake_ciphertext))
+                    if inst_count[0] < 200000 or inst_count[0] % 50000 < 10:
+                        print(f"  [decoder-gate-forced] insn={inst_count[0]}")
+            except Exception:
+                pass
+        # Pool-call return: any RIP that matches a pending ret_addr → capture RAX
+        if _pending_pool:
+            for entry in list(_pending_pool):
+                idx, ret_addr, _ = entry
+                if addr == ret_addr:
+                    rax = uc.reg_read(UC_X86_REG_RAX)
+                    const_pool_calls.append((idx, rax))
+                    _pending_pool.remove(entry)
+                    break
     if inst_count[0] >= INSTR_CAP:
         print(f"  [cap] instructions exceeded at rip=0x{addr:x}")
         uc.emu_stop()
@@ -437,6 +475,18 @@ def on_code(uc, addr, size, _):
 
 mu.hook_add(UC_HOOK_CODE, on_code)
 
+
+# Decoder per-byte write capture — installed before PyInit so we capture
+# string-decoder bytes during the const-pool walk inside PyInit.
+def _on_decoder_write(uc, access, addr, size, value, _):
+    rip = uc.reg_read(UC_X86_REG_RIP)
+    if size == 1 and DECODER_RANGE[0] <= rip < DECODER_RANGE[1]:
+        idx = _pending_pool[-1][0] if _pending_pool else -1
+        decoded_runs.append((idx, addr, value & 0xff))
+
+
+mu.hook_add(UC_HOOK_MEM_WRITE, _on_decoder_write)
+
 # Find _PyArg_ParseTuple_SizeT IAT slot via import directory walk done already.
 # Re-walk to get name → IAT slot map.
 import_name_to_iat = {}
@@ -500,6 +550,15 @@ mu.mem_write(FAKE_TYPE_VA, type_blob)
 mu.mem_write(FAKE_TYPE_VA + 8, struct.pack("<Q", FAKE_TYPE_VA))  # ob_type = self
 print(f"[+] fake PyTypeObject @ 0x{FAKE_TYPE_VA:x} tp_name='wrapper_descriptor'")
 
+# Force decoder past its early-return guard at 0x180009ba6 (`CMP [0x1800590a0], 0; JZ early`)
+# Pre-allocate a fake "decrypted ciphertext base" buffer and store its ptr at
+# the gate slot so decoder takes the main path and writes decoded bytes.
+DECRYPT_GATE_VA = IMAGE_BASE + 0x590a0
+fake_ciphertext = bump_alloc(0x4000)
+mu.mem_write(fake_ciphertext, b"\x00" * 0x4000)
+mu.mem_write(DECRYPT_GATE_VA, struct.pack("<Q", fake_ciphertext))
+print(f"[+] decrypt gate [0x{DECRYPT_GATE_VA:x}] = 0x{fake_ciphertext:x} (fake ciphertext)")
+
 # Patch type-object IAT slots to FAKE_TYPE_VA so type-equality checks pass.
 for tname in ("PyCFunction_Type", "PyCMethod_Type", "PyType_Type",
               "PyUnicode_Type", "PyBaseObject_Type"):
@@ -526,6 +585,66 @@ scratch_post = bytes(mu.mem_read(SCRATCH_BASE, min(SCRATCH_SIZE, 0x100000)))
 print(f"    image_post_init.bin   {len(img_post)} bytes")
 print(f"    scratch_post_init.bin {len(scratch_post)} bytes (first 1MB)")
 
+# Reassemble decoded runs by (idx, contiguous addr) and grep for SHA-256 hex
+print(f"\n[+] decoder per-byte writes captured: {len(decoded_runs)}")
+# Group consecutive writes by idx + sorted addr
+from collections import defaultdict
+by_idx = defaultdict(list)
+for idx, addr, byte in decoded_runs:
+    by_idx[idx].append((addr, byte))
+sha_re = re.compile(rb'[0-9a-f]{32,}')
+print(f"[+] decoded runs by idx (printable >=4):")
+for idx in sorted(by_idx):
+    writes = sorted(by_idx[idx])
+    # Group contiguous
+    runs = []
+    cur = []
+    last_addr = None
+    for addr, byte in writes:
+        if last_addr is None or addr == last_addr + 1:
+            cur.append(byte)
+        else:
+            if cur:
+                runs.append((last_addr - len(cur) + 1, bytes(cur)))
+            cur = [byte]
+        last_addr = addr
+    if cur:
+        runs.append((last_addr - len(cur) + 1, bytes(cur)))
+    for start, run in runs:
+        # Print printable runs of 4+ chars
+        for m in re.finditer(b'[\x20-\x7e]{4,}', run):
+            s = m.group(0)
+            tag = ""
+            if sha_re.search(s):
+                tag = " ★ HEX HASH ★"
+            print(f"  idx={idx:>3} addr=0x{start+m.start():x} len={len(s):>3}  {s.decode('latin1','replace')[:160]!r}{tag}")
+        # Also print raw if not printable but length reasonable
+        if not any(0x20 <= b <= 0x7e for b in run) and 8 <= len(run) <= 64:
+            print(f"  idx={idx:>3} addr=0x{start:x} len={len(run):>3}  raw={run.hex()}")
+
+# Dump const-pool decryption results
+print(f"\n[+] const-pool decryptor calls: {len(const_pool_calls)}")
+sha_re = re.compile(rb'[0-9a-f]{64}')
+for idx, ptr in const_pool_calls[:80]:
+    if ptr == 0 or ptr < SCRATCH_BASE or ptr >= SCRATCH_BASE + SCRATCH_SIZE:
+        print(f"  idx={idx:>3}  ptr=0x{ptr:x}  (oob)")
+        continue
+    # PyObject layout: refcount(8), ob_type(8), then PyUnicodeObject internals.
+    # Try simple ASCII probe: scan +0x30..+0x100 region for printable bytes.
+    try:
+        blob = bytes(mu.mem_read(ptr, 0x100))
+    except Exception:
+        print(f"  idx={idx:>3}  ptr=0x{ptr:x}  (unreadable)")
+        continue
+    # Find printable ASCII run
+    m = re.search(rb'[\x20-\x7e]{6,}', blob)
+    ascii_preview = m.group(0)[:120].decode('latin1', 'replace') if m else ''
+    sha = sha_re.search(blob)
+    flag = " ★ SHA256 HEX ★" if sha else ""
+    print(f"  idx={idx:>3}  ptr=0x{ptr:x}  preview={ascii_preview!r}{flag}")
+    if sha:
+        print(f"      → SHA-256 TARGET = {sha.group(0).decode()}")
+
 # ───── Phase 2: call _verify_serial(test_input) ─────
 print(f"\n[+] Phase 2: calling _verify_serial @ 0x{VERIFY_SERIAL_VA:x}")
 
@@ -546,6 +665,10 @@ def on_write(uc, access, addr, size, value, _):
             if len(target_writes) <= 50:
                 print(f"  [write {name}] rip=0x{rip:x} addr=0x{addr:x} sz={size} val=0x{value:x}")
             break
+    # Capture per-byte decoder writes
+    if size == 1 and DECODER_RANGE[0] <= rip < DECODER_RANGE[1]:
+        idx = _pending_pool[-1][0] if _pending_pool else -1
+        decoded_runs.append((idx, addr, value & 0xff))
 
 
 mu.hook_add(UC_HOOK_MEM_WRITE, on_write)
