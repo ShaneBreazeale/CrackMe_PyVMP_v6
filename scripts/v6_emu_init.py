@@ -310,6 +310,9 @@ CHECKPOINTS = {
     0x18000a330: "wrapper_CALL_decoder",
     0x180009ba0: "decoder_inner_entry",
     0x180009bd6: "decoder_main_path",
+    0x180009970: "decrypt_init",
+    0x180019d40: "blob_decryptor",
+    0x180009ac7: "gate_store_writer1",
 }
 checkpoint_hits = {va: 0 for va in CHECKPOINTS}
 
@@ -350,6 +353,11 @@ def on_code(uc, addr, size, _):
                 rdx = uc.reg_read(UC_X86_REG_RDX)
                 rax = uc.reg_read(UC_X86_REG_RAX)
                 print(f"  [chk:{CHECKPOINTS[addr]:24}] insn={inst_count[0]} rcx=0x{rcx:x} rdx=0x{rdx:x} rax=0x{rax:x}")
+        # Force blob_decryptor success path: clear EAX after CALL returns
+        # (so TEST EAX,EAX sets ZF=1, JZ taken, free skipped, RSI preserved).
+        if addr == 0x180009ab8:  # TEST EAX, EAX (right after blob_decryptor CALL)
+            uc.reg_write(UC_X86_REG_RAX, 0)
+            return
         # Const-pool wrapper entry: record (idx, ret_addr) AND zero cache[idx]
         # so wrapper falls into decoder path instead of returning Py_None cache.
         if addr == CONST_POOL_WRAPPER_VA:
@@ -373,16 +381,6 @@ def on_code(uc, addr, size, _):
                         print(f"  [wrapper-entry] idx={idx} cache_base=0 (uninit)")
             except Exception as e:
                 print(f"  [wrapper-entry] idx={idx} ERR: {e}")
-        # Decryptor inner entry: ensure gate slot is non-zero so main path runs
-        if addr == 0x180009ba0:
-            try:
-                gate = struct.unpack("<Q", uc.mem_read(IMAGE_BASE + 0x590a0, 8))[0]
-                if gate == 0:
-                    uc.mem_write(IMAGE_BASE + 0x590a0, struct.pack("<Q", fake_ciphertext))
-                    if inst_count[0] < 200000 or inst_count[0] % 50000 < 10:
-                        print(f"  [decoder-gate-forced] insn={inst_count[0]}")
-            except Exception:
-                pass
         # Pool-call return: any RIP that matches a pending ret_addr → capture RAX
         if _pending_pool:
             for entry in list(_pending_pool):
@@ -497,11 +495,18 @@ mu.hook_add(UC_HOOK_CODE, on_code)
 
 # Decoder per-byte write capture — installed before PyInit so we capture
 # string-decoder bytes during the const-pool walk inside PyInit.
+_gate_writes = []
+
+
 def _on_decoder_write(uc, access, addr, size, value, _):
     rip = uc.reg_read(UC_X86_REG_RIP)
     if size == 1 and DECODER_RANGE[0] <= rip < DECODER_RANGE[1]:
         idx = _pending_pool[-1][0] if _pending_pool else -1
         decoded_runs.append((idx, addr, value & 0xff))
+    if addr == IMAGE_BASE + 0x590a0:
+        _gate_writes.append((rip, size, value, inst_count[0]))
+        if len(_gate_writes) <= 30:
+            print(f"  [gate-write] insn={inst_count[0]} rip=0x{rip:x} sz={size} val=0x{value:x}")
 
 
 mu.hook_add(UC_HOOK_MEM_WRITE, _on_decoder_write)
@@ -569,14 +574,11 @@ mu.mem_write(FAKE_TYPE_VA, type_blob)
 mu.mem_write(FAKE_TYPE_VA + 8, struct.pack("<Q", FAKE_TYPE_VA))  # ob_type = self
 print(f"[+] fake PyTypeObject @ 0x{FAKE_TYPE_VA:x} tp_name='wrapper_descriptor'")
 
-# Force decoder past its early-return guard at 0x180009ba6 (`CMP [0x1800590a0], 0; JZ early`)
-# Pre-allocate a fake "decrypted ciphertext base" buffer and store its ptr at
-# the gate slot so decoder takes the main path and writes decoded bytes.
+# Note: decoder gate at [0x1800590a0] now LEFT ZERO so real decrypt_init
+# (0x180009970) runs and fills it with REAL decrypted ciphertext.
+# Real blob decryptor: CALL 0x180019d40(key=rcx, out=rdx, src=r8, size=0x3b0)
 DECRYPT_GATE_VA = IMAGE_BASE + 0x590a0
-fake_ciphertext = bump_alloc(0x4000)
-mu.mem_write(fake_ciphertext, b"\x00" * 0x4000)
-mu.mem_write(DECRYPT_GATE_VA, struct.pack("<Q", fake_ciphertext))
-print(f"[+] decrypt gate [0x{DECRYPT_GATE_VA:x}] = 0x{fake_ciphertext:x} (fake ciphertext)")
+fake_ciphertext = 0  # unused now
 
 # Patch type-object IAT slots to FAKE_TYPE_VA so type-equality checks pass.
 for tname in ("PyCFunction_Type", "PyCMethod_Type", "PyType_Type",
@@ -736,6 +738,43 @@ except Exception as e:
         print(f"      0x{r:x}")
 
 print(f"[+] target writes captured: {len(target_writes)}")
+
+# Capture PCG seeds + source blob for offline replay
+print("\n[+] PCG-XOR seed capture")
+try:
+    seed1 = struct.unpack("<I", mu.mem_read(IMAGE_BASE + 0x58f04, 4))[0]
+    seed2 = struct.unpack("<I", mu.mem_read(IMAGE_BASE + 0x58f38, 4))[0]
+    seed3 = struct.unpack("<I", mu.mem_read(IMAGE_BASE + 0x5909c, 4))[0]
+    seed4 = struct.unpack("<I", mu.mem_read(IMAGE_BASE + 0x58f58, 4))[0]
+    print(f"  seed1 [0x180058f04] = 0x{seed1:08x} (XOR 0xb2fc9e23 = 0x{seed1 ^ 0xb2fc9e23:08x})")
+    print(f"  seed2 [0x180058f38] = 0x{seed2:08x}")
+    print(f"  seed3 [0x18005909c] = 0x{seed3:08x} (XOR 0x0449ab44 = 0x{seed3 ^ 0x0449ab44:08x})")
+    print(f"  seed4 [0x180058f58] = 0x{seed4:08x}")
+    src_blob = bytes(mu.mem_read(IMAGE_BASE + 0x4c650, 0x3b0))
+    (ART / "src_blob_4c650.bin").write_bytes(src_blob)
+    print(f"  src blob @ rva 0x4c650 (944 B): saved to artifacts/src_blob_4c650.bin")
+    print(f"  hex (first 64): {src_blob[:64].hex()}")
+except Exception as e:
+    print(f"  [!] seed capture failed: {e}")
+
+# Final state of decoder gate + buffer dump
+try:
+    gate_ptr = struct.unpack("<Q", mu.mem_read(IMAGE_BASE + 0x590a0, 8))[0]
+    print(f"\n[+] post-PyInit decoder gate [0x1800590a0] = 0x{gate_ptr:x}")
+    if gate_ptr and SCRATCH_BASE <= gate_ptr < SCRATCH_BASE + SCRATCH_SIZE:
+        buf = bytes(mu.mem_read(gate_ptr, 0x800))
+        non_zero = sum(1 for b in buf if b != 0)
+        print(f"    buffer first 0x800 bytes: {non_zero} non-zero")
+        print(f"    hex (first 256): {buf[:256].hex()}")
+        # Look for printable ASCII
+        for m in re.finditer(b'[\x20-\x7e]{4,}', buf):
+            s = m.group(0).decode('latin1', 'replace')
+            print(f"    ascii @+0x{m.start():x}: {s[:120]!r}")
+        # SHA-256 hex
+        for m in re.finditer(b'[0-9a-f]{32,64}', buf):
+            print(f"    HEX @+0x{m.start():x}: {m.group(0).decode()}")
+except Exception as e:
+    print(f"[!] gate dump failed: {e}")
 
 print("\n[+] checkpoint hit counts:")
 for va, name in CHECKPOINTS.items():
