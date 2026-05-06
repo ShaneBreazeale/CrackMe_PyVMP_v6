@@ -305,6 +305,11 @@ CHECKPOINTS = {
     0x18000d180: "init_helper_180",
     0x18000bfa0: "init_helper_bfa0",
     0x18000c033: "INT3_site",
+    0x18000a325: "wrapper_load_cache",
+    0x18000a32c: "wrapper_JNZ_cached",
+    0x18000a330: "wrapper_CALL_decoder",
+    0x180009ba0: "decoder_inner_entry",
+    0x180009bd6: "decoder_main_path",
 }
 checkpoint_hits = {va: 0 for va in CHECKPOINTS}
 
@@ -345,7 +350,8 @@ def on_code(uc, addr, size, _):
                 rdx = uc.reg_read(UC_X86_REG_RDX)
                 rax = uc.reg_read(UC_X86_REG_RAX)
                 print(f"  [chk:{CHECKPOINTS[addr]:24}] insn={inst_count[0]} rcx=0x{rcx:x} rdx=0x{rdx:x} rax=0x{rax:x}")
-        # Const-pool wrapper entry: record (idx, ret_addr)
+        # Const-pool wrapper entry: record (idx, ret_addr) AND zero cache[idx]
+        # so wrapper falls into decoder path instead of returning Py_None cache.
         if addr == CONST_POOL_WRAPPER_VA:
             idx = uc.reg_read(UC_X86_REG_RCX) & 0xff
             rsp = uc.reg_read(UC_X86_REG_RSP)
@@ -354,6 +360,19 @@ def on_code(uc, addr, size, _):
             except Exception:
                 ret_addr = 0
             _pending_pool.append((idx, ret_addr, inst_count[0]))
+            # Zero cache[idx*8] to force decoder invocation
+            try:
+                cache_base = struct.unpack("<Q", uc.mem_read(IMAGE_BASE + 0x59b70, 8))[0]
+                if cache_base:
+                    cur = struct.unpack("<Q", uc.mem_read(cache_base + idx * 8, 8))[0]
+                    uc.mem_write(cache_base + idx * 8, b"\x00" * 8)
+                    if len(_pending_pool) <= 5:
+                        print(f"  [wrapper-entry] idx={idx} cache_base=0x{cache_base:x} cur_cache[idx]=0x{cur:x} → zeroed")
+                else:
+                    if len(_pending_pool) <= 5:
+                        print(f"  [wrapper-entry] idx={idx} cache_base=0 (uninit)")
+            except Exception as e:
+                print(f"  [wrapper-entry] idx={idx} ERR: {e}")
         # Decryptor inner entry: ensure gate slot is non-zero so main path runs
         if addr == 0x180009ba0:
             try:
@@ -566,6 +585,18 @@ for tname in ("PyCFunction_Type", "PyCMethod_Type", "PyType_Type",
     if iat:
         mu.mem_write(iat, struct.pack("<Q", FAKE_TYPE_VA))
         print(f"[+] patched IAT[{tname}] @ 0x{iat:x} → FAKE_TYPE_VA")
+
+# Patch Py-singleton IAT slots (Py_None / Py_True / Py_False structs) to
+# unique per-singleton PyObject stubs. Without this, wrapper-cache fills
+# with THUNK_BASE for every idx → decoder never invoked.
+for sname in ("_Py_NoneStruct", "_Py_TrueStruct", "_Py_FalseStruct",
+              "_Py_NotImplementedStruct", "_Py_EllipsisObject"):
+    iat = import_name_to_iat.get(sname)
+    if iat:
+        ptr = bump_alloc(0x40)
+        mu.mem_write(ptr, struct.pack("<Q", 0x7fffffff) + struct.pack("<Q", FAKE_TYPE_VA) + b"\x00" * 0x30)
+        mu.mem_write(iat, struct.pack("<Q", ptr))
+        print(f"[+] patched IAT[{sname}] @ 0x{iat:x} → 0x{ptr:x}")
 
 # x64 MS ABI: RCX, RDX, R8, R9 — for PyInit (no args, but provide shadow space)
 print(f"[+] starting PyInit_crackme_v6_pyvmp @ 0x{PYINIT_VA:x}")
