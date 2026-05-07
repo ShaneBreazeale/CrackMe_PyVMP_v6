@@ -52,7 +52,7 @@ DATA = PYD.read_bytes()
 
 IMAGE_BASE = 0x180000000
 SCRATCH_BASE = 0x300000000
-SCRATCH_SIZE = 0x4000000  # 64 MB
+SCRATCH_SIZE = 0x1000000  # 16 MB (was 64MB; OOM-Jetsam'd Mac)
 THUNK_BASE = 0x400000000
 TEB_BASE = 0x500000000
 PEB_BASE = 0x500001000
@@ -325,6 +325,9 @@ const_pool_calls = []   # finalized list of (idx, return_ptr)
 _pending_pool = []      # in-flight: list of (idx, ret_addr, entry_insn)
 # Per-call decoded byte runs: dict idx → list of (addr, byte) tuples
 decoded_runs = []       # list of (idx_at_time_of_write, addr, byte)
+# Per-call function-page trace: while pending pool non-empty, log unique RIP/0x100 buckets
+pool_call_pages = {}    # idx → set of (rip & ~0xff)
+pool_call_writes = {}   # idx → list of (rip, addr, size, value) for arbitrary writes
 
 
 def on_code(uc, addr, size, _):
@@ -346,6 +349,10 @@ def on_code(uc, addr, size, _):
         recent_rips.append(addr)
         if len(recent_rips) > 32:
             del recent_rips[:16]
+        # While inside a pool-call, log function pages we traverse
+        if _pending_pool:
+            cur_idx = _pending_pool[-1][0]
+            pool_call_pages.setdefault(cur_idx, set()).add(addr & ~0xff)
         if addr in CHECKPOINTS:
             checkpoint_hits[addr] += 1
             if checkpoint_hits[addr] <= 3:
@@ -353,9 +360,34 @@ def on_code(uc, addr, size, _):
                 rdx = uc.reg_read(UC_X86_REG_RDX)
                 rax = uc.reg_read(UC_X86_REG_RAX)
                 print(f"  [chk:{CHECKPOINTS[addr]:24}] insn={inst_count[0]} rcx=0x{rcx:x} rdx=0x{rdx:x} rax=0x{rax:x}")
+        # Replace inflate call with Python zlib.decompress.
+        # At 0x180009ab3 (CALL 0x180019d40):
+        #   RCX = dst (second alloc), RDX = &size, R8 = src (pass1 buffer), R9 = src_size (0x3b0)
+        if addr == 0x180009ab3:
+            try:
+                rcx = uc.reg_read(UC_X86_REG_RCX)
+                rdx = uc.reg_read(UC_X86_REG_RDX)
+                r8 = uc.reg_read(UC_X86_REG_R8)
+                r9 = uc.reg_read(UC_X86_REG_R9) & 0xffffffff
+                src_bytes = bytes(uc.mem_read(r8, r9))
+                import zlib
+                try:
+                    plaintext = zlib.decompress(src_bytes)
+                except zlib.error:
+                    # try raw deflate
+                    plaintext = zlib.decompress(src_bytes, -zlib.MAX_WBITS)
+                uc.mem_write(rcx, plaintext)
+                # Update size out-param at [rdx]
+                uc.mem_write(rdx, struct.pack("<I", len(plaintext)))
+                print(f"  [zlib-replace] inflated {len(src_bytes)}B → {len(plaintext)}B at 0x{rcx:x}")
+                # Skip the call: set RIP to next insn (0x180009ab8), EAX=0
+                uc.reg_write(UC_X86_REG_RIP, 0x180009ab8)
+                uc.reg_write(UC_X86_REG_RAX, 0)
+            except Exception as e:
+                print(f"  [zlib-replace] FAILED: {e}")
+            return
         # Force blob_decryptor success path: clear EAX after CALL returns
-        # (so TEST EAX,EAX sets ZF=1, JZ taken, free skipped, RSI preserved).
-        if addr == 0x180009ab8:  # TEST EAX, EAX (right after blob_decryptor CALL)
+        if addr == 0x180009ab8:
             uc.reg_write(UC_X86_REG_RAX, 0)
             return
         # Const-pool wrapper entry: record (idx, ret_addr) AND zero cache[idx]
@@ -375,7 +407,9 @@ def on_code(uc, addr, size, _):
                     cur = struct.unpack("<Q", uc.mem_read(cache_base + idx * 8, 8))[0]
                     uc.mem_write(cache_base + idx * 8, b"\x00" * 8)
                     if len(_pending_pool) <= 5:
-                        print(f"  [wrapper-entry] idx={idx} cache_base=0x{cache_base:x} cur_cache[idx]=0x{cur:x} → zeroed")
+                        s1 = struct.unpack("<I", uc.mem_read(IMAGE_BASE + 0x58f04, 4))[0]
+                        s2 = struct.unpack("<I", uc.mem_read(IMAGE_BASE + 0x58f38, 4))[0]
+                        print(f"  [wrapper-entry] idx={idx} cache_base=0x{cache_base:x} cur=0x{cur:x} seed1=0x{s1:08x} seed2=0x{s2:08x}")
                 else:
                     if len(_pending_pool) <= 5:
                         print(f"  [wrapper-entry] idx={idx} cache_base=0 (uninit)")
@@ -419,6 +453,48 @@ def on_code(uc, addr, size, _):
         rcx = uc.reg_read(UC_X86_REG_RCX)
         rdx = uc.reg_read(UC_X86_REG_RDX)
         r8 = uc.reg_read(UC_X86_REG_R8)
+        # Per-API capture: log args + sniff bytes pointed-to
+        if addr in thunk_to_api:
+            api = thunk_to_api[addr]
+            r9 = uc.reg_read(UC_X86_REG_R9)
+            cur_idx = _pending_pool[-1][0] if _pending_pool else -1
+            preview = b""
+            # PyUnicode/Bytes_FromStringAndSize: RCX=ptr, RDX=size
+            if "FromStringAndSize" in api or "DecodeUTF8" in api or "DecodeASCII" in api:
+                if rcx and 0 < rdx < 0x1000:
+                    try:
+                        preview = bytes(uc.mem_read(rcx, min(rdx, 256)))
+                    except Exception:
+                        pass
+            # PyUnicode_FromString / PyBytes_FromString: RCX=cstr
+            elif api in ("PyUnicode_FromString", "PyBytes_FromString"):
+                if rcx:
+                    try:
+                        raw = bytes(uc.mem_read(rcx, 256))
+                        z = raw.find(b"\x00")
+                        preview = raw[:z] if z >= 0 else raw
+                    except Exception:
+                        pass
+            # PyLong_From* / PyFloat_FromDouble: scalar in RCX
+            elif "FromLong" in api or "FromUnsigned" in api or api == "PyFloat_FromDouble":
+                preview = struct.pack("<Q", rcx)
+            # SetAttrString / SetItemString / GetAttrString: name in RDX
+            elif "AttrString" in api or "ItemString" in api:
+                if rdx:
+                    try:
+                        raw = bytes(uc.mem_read(rdx, 256))
+                        z = raw.find(b"\x00")
+                        preview = raw[:z] if z >= 0 else raw
+                    except Exception:
+                        pass
+            api_calls.append((cur_idx, api, rcx, rdx, r8, r9, preview))
+            ptr = bump_alloc(0x80)
+            try:
+                mu.mem_write(ptr, struct.pack("<Q", 0x7fffffff) + struct.pack("<Q", FAKE_TYPE_VA) + b"\x00" * 0x70)
+            except Exception:
+                pass
+            short_return(uc, ptr)
+            return
         if rcx == 0 and 0 < rdx < 0x100000 and r8 == 0x3000:
             ptr = bump_alloc(rdx)
         elif 0 < r8 < 0x100000:
@@ -503,6 +579,10 @@ def _on_decoder_write(uc, access, addr, size, value, _):
     if size == 1 and DECODER_RANGE[0] <= rip < DECODER_RANGE[1]:
         idx = _pending_pool[-1][0] if _pending_pool else -1
         decoded_runs.append((idx, addr, value & 0xff))
+    # Capture EVERY write while pool-call active, tagged with current idx
+    if _pending_pool:
+        cur_idx = _pending_pool[-1][0]
+        pool_call_writes.setdefault(cur_idx, []).append((rip, addr, size, value))
     if addr == IMAGE_BASE + 0x590a0:
         _gate_writes.append((rip, size, value, inst_count[0]))
         if len(_gate_writes) <= 30:
@@ -540,6 +620,38 @@ if imp_rva:
 
 PARSE_TUPLE_IAT = import_name_to_iat.get("_PyArg_ParseTuple_SizeT")
 PARSE_TUPLE_KW_IAT = import_name_to_iat.get("_PyArg_ParseTupleAndKeywords_SizeT")
+
+# Per-API capture: dedicated thunk per Py constructor so we can sniff args.
+# Each thunk addr is unique → on_code matches it → reads (RCX,RDX,R8,R9) +
+# tags with current pending pool idx.
+CAPTURE_APIS = [
+    "PyUnicode_FromStringAndSize", "PyUnicode_FromString",
+    "PyUnicode_DecodeUTF8", "PyUnicode_DecodeASCII",
+    "PyUnicode_FromKindAndData", "PyUnicode_New",
+    "PyBytes_FromStringAndSize", "PyBytes_FromString",
+    "PyByteArray_FromStringAndSize",
+    "PyLong_FromLong", "PyLong_FromLongLong", "PyLong_FromUnsignedLong",
+    "PyLong_FromUnsignedLongLong", "PyLong_FromString",
+    "PyFloat_FromDouble",
+    "PyTuple_New", "PyTuple_Pack",
+    "PyDict_SetItemString", "PyObject_SetAttrString",
+    "PyObject_GetAttrString", "PyObject_CallFunction",
+    "PyObject_CallMethod",
+]
+api_thunks = {}     # api_name → unique thunk addr
+thunk_to_api = {}   # thunk addr → api_name
+api_calls = []      # list of (idx, api, rcx, rdx, r8, r9, bytes_preview)
+_thunk_cursor = THUNK_BASE + 0x200
+for api in CAPTURE_APIS:
+    iat = import_name_to_iat.get(api)
+    if iat:
+        thunk = _thunk_cursor
+        _thunk_cursor += 8
+        mu.mem_write(thunk, b"\xc3")
+        mu.mem_write(iat, struct.pack("<Q", thunk))
+        api_thunks[api] = thunk
+        thunk_to_api[thunk] = api
+print(f"[+] patched {len(api_thunks)}/{len(CAPTURE_APIS)} capture-API IAT slots")
 print(f"[+] _PyArg_ParseTuple_SizeT IAT slot: 0x{PARSE_TUPLE_IAT or 0:x}")
 print(f"[+] _PyArg_ParseTupleAndKeywords_SizeT IAT slot: 0x{PARSE_TUPLE_KW_IAT or 0:x}")
 
@@ -655,6 +767,53 @@ for idx in sorted(by_idx):
         if not any(0x20 <= b <= 0x7e for b in run) and 8 <= len(run) <= 64:
             print(f"  idx={idx:>3} addr=0x{start:x} len={len(run):>3}  raw={run.hex()}")
 
+# Per-pool-call function-page traversal
+print(f"\n[+] pool-call page trace ({len(pool_call_pages)} idx)")
+for idx in sorted(pool_call_pages):
+    pages = sorted(pool_call_pages[idx])
+    # Group consecutive pages into ranges
+    ranges = []
+    if pages:
+        s = pages[0]; e = pages[0]
+        for p in pages[1:]:
+            if p == e + 0x100:
+                e = p
+            else:
+                ranges.append((s, e))
+                s = p; e = p
+        ranges.append((s, e))
+    rngs_str = " ".join(f"{r[0]:x}-{r[1]+0xff:x}" for r in ranges[:20])
+    print(f"  idx={idx:>3}: {len(pages)} pages | {rngs_str}")
+
+# pool_writes.json saved after Phase 3 instead
+# Per-pool-call scratch writes (decoded bytes leak here)
+print(f"\n[+] pool-call scratch writes ({len(pool_call_writes)} idx)")
+for idx in sorted(pool_call_writes):
+    ws = pool_call_writes[idx]
+    if not ws:
+        continue
+    # Group by base addr (writes contiguous to same buffer)
+    by_base = {}
+    for rip, addr, size, val in ws:
+        base = addr & ~0xff
+        by_base.setdefault(base, []).append((addr, size, val))
+    for base in sorted(by_base):
+        items = by_base[base]
+        # Reconstruct bytes
+        buf = bytearray(0x100)
+        mask = bytearray(0x100)
+        for addr, size, val in items:
+            for k in range(size):
+                off = (addr + k) - base
+                if 0 <= off < 0x100:
+                    buf[off] = (val >> (8*k)) & 0xff
+                    mask[off] = 1
+        # Print printable runs
+        for m in re.finditer(rb'[\x20-\x7e]{4,}', bytes(buf)):
+            s = m.group(0)
+            tag = ' ★ HEX HASH ★' if re.search(rb'[0-9a-fA-F]{32,}', s) else ''
+            print(f"  idx={idx:>3} base=0x{base:x} +0x{m.start():x}: {s.decode('latin1','replace')[:160]!r}{tag}")
+
 # Dump const-pool decryption results
 print(f"\n[+] const-pool decryptor calls: {len(const_pool_calls)}")
 sha_re = re.compile(rb'[0-9a-f]{64}')
@@ -739,6 +898,66 @@ except Exception as e:
 
 print(f"[+] target writes captured: {len(target_writes)}")
 
+# ───── Phase 3: brute-force decode every idx 0..0x7a ─────
+print(f"\n[+] Phase 3: brute-force decode all 0x7b indices")
+SENTINEL3 = 0xdeadcafef00f
+mu.mem_map(SENTINEL3 & ~0xfff, 0x1000, UC_PROT_ALL)
+mu.mem_write(SENTINEL3 & ~0xfff, b"\xc3" * 0x1000)
+SENTINEL = SENTINEL3
+phase3_calls = []
+for idx in range(0x7b):
+    # Skip already-decoded (cache hit will short-circuit anyway)
+    mu.reg_write(UC_X86_REG_RSP, STACK_TOP - 0x100)
+    mu.mem_write(STACK_TOP - 0x100, struct.pack("<Q", SENTINEL3))
+    mu.reg_write(UC_X86_REG_RCX, idx)
+    mu.reg_write(UC_X86_REG_RDX, 0)
+    # Wipe cache slot to force decode
+    try:
+        cache_base = struct.unpack("<Q", mu.mem_read(IMAGE_BASE + 0x59b70, 8))[0]
+        if cache_base:
+            mu.mem_write(cache_base + idx * 8, b"\x00" * 8)
+    except Exception:
+        pass
+    pre = inst_count[0]
+    try:
+        mu.emu_start(CONST_POOL_WRAPPER_VA, SENTINEL3, timeout=2_000_000, count=200_000)
+        rax = mu.reg_read(UC_X86_REG_RAX)
+        phase3_calls.append((idx, rax, inst_count[0] - pre))
+    except Exception as e:
+        phase3_calls.append((idx, 0, -1))
+        if idx < 5:
+            print(f"  idx={idx} EXC: {e}")
+print(f"[+] Phase 3 done: {len(phase3_calls)} idx decoded")
+# Dump every idx → result preview
+print("\n[+] Phase 3 results per idx:")
+for idx, ptr, n_insns in phase3_calls:
+    if ptr == 0 or not (SCRATCH_BASE <= ptr < SCRATCH_BASE + SCRATCH_SIZE):
+        print(f"  idx={idx:>3} ptr=0x{ptr:x} insns={n_insns}  (oob/null)")
+        continue
+    try:
+        blob = bytes(mu.mem_read(ptr, 0x200))
+    except Exception:
+        blob = b""
+    # Print as printable + raw hex
+    m = re.search(rb'[\x20-\x7e]{4,}', blob)
+    s = m.group(0)[:120].decode('latin1','replace') if m else ''
+    h = blob[:64].hex()
+    sha_hit = ''
+    sm = re.search(rb'[0-9a-fA-F]{32,}', blob)
+    if sm:
+        sha_hit = f' ★ HEX{len(sm.group(0))} ★'
+    print(f"  idx={idx:>3} ptr=0x{ptr:x} insns={n_insns:>5}  hex={h[:64]}{sha_hit}")
+    if s:
+        print(f"        ascii: {s!r}")
+
+# Save raw pool-call writes after Phase 3
+import json
+out = {}
+for idx, ws in pool_call_writes.items():
+    out[str(idx)] = [(rip, addr, sz, val) for rip, addr, sz, val in ws]
+(ART / "pool_writes.json").write_text(json.dumps(out, indent=1))
+print(f"\n[+] pool_writes.json: {sum(len(v) for v in pool_call_writes.values())} total writes across {len(pool_call_writes)} idxs")
+
 # Capture PCG seeds + source blob for offline replay
 print("\n[+] PCG-XOR seed capture")
 try:
@@ -784,10 +1003,10 @@ for va, name in CHECKPOINTS.items():
 print("[+] dumping post-verify snapshots")
 img_post2 = bytes(mu.mem_read(IMAGE_BASE, img_align))
 (ART / "image_post_verify.bin").write_bytes(img_post2)
-scratch_post2 = bytes(mu.mem_read(SCRATCH_BASE, min(SCRATCH_SIZE, 0x200000)))
+scratch_post2 = bytes(mu.mem_read(SCRATCH_BASE, SCRATCH_SIZE))  # full 16MB
 (ART / "scratch_post_verify.bin").write_bytes(scratch_post2)
 print(f"    image_post_verify.bin   {len(img_post2)} bytes")
-print(f"    scratch_post_verify.bin {len(scratch_post2)} bytes (first 2MB)")
+print(f"    scratch_post_verify.bin {len(scratch_post2)} bytes")
 
 # Diff target zones
 print("\n[+] target-zone diff (init vs post-verify):")
@@ -844,5 +1063,35 @@ for i in range(0, min(len(sp1), len(scratch_post2)), 16):
                 ds = disp.hex()
             print(f"  [scratch-diff] off=0x{i:06x}  {ds!r}")
 print(f"  scratch diff blocks: {diff_count}")
+
+# Dump captured Py-API calls
+print(f"\n[+] captured {len(api_calls)} Py-API constructor calls")
+sha_re = re.compile(rb'[0-9a-fA-F]{32,}')
+unique_strings = {}
+for entry in api_calls:
+    idx, api, rcx, rdx, r8, r9, preview = entry
+    if preview:
+        key = (api, preview)
+        unique_strings.setdefault(key, []).append(idx)
+api_lines = []
+for (api, preview), idxs in unique_strings.items():
+    disp = preview[:120].decode('latin1', 'replace')
+    tag = ""
+    if sha_re.search(preview):
+        tag = " ★ HEX HASH ★"
+    line = f"  [{api:32}] idx={sorted(set(idxs))[:8]} preview={disp!r}{tag}"
+    api_lines.append(line)
+api_lines.sort()
+for ln in api_lines[:200]:
+    print(ln)
+print(f"  unique (api,preview) pairs: {len(unique_strings)}")
+# Save raw to JSON for offline grep
+import json
+out = []
+for idx, api, rcx, rdx, r8, r9, preview in api_calls:
+    out.append({"idx": idx, "api": api, "rcx": rcx, "rdx": rdx, "r8": r8, "r9": r9,
+                "preview_hex": preview.hex(), "preview_str": preview[:200].decode('latin1','replace')})
+(ART / "api_calls.json").write_text(json.dumps(out, indent=1))
+print(f"  saved → artifacts/api_calls.json ({len(out)} entries)")
 
 print("\n[+] done")

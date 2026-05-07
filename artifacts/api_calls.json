@@ -1,0 +1,1232 @@
+[
+ {
+  "idx": -1,
+  "api": "PyObject_GetAttrString",
+  "rcx": 12884972208,
+  "rdx": 12884964480,
+  "r8": 984,
+  "r9": 7809847782465536322,
+  "preview_hex": "5f5f66696c655f5f",
+  "preview_str": "__file__"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_FromString",
+  "rcx": 6442760888,
+  "rdx": 6442760864,
+  "r8": 6442760828,
+  "r9": 32,
+  "preview_hex": "5f5f65715f5f",
+  "preview_str": "__eq__"
+ },
+ {
+  "idx": -1,
+  "api": "PyObject_GetAttrString",
+  "rcx": 12884978128,
+  "rdx": 6442760960,
+  "r8": 6442760828,
+  "r9": 18374403900871504238,
+  "preview_hex": "736861323536",
+  "preview_str": "sha256"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_FromString",
+  "rcx": 12884964432,
+  "rdx": 0,
+  "r8": 6442760828,
+  "r9": 18374403900871504238,
+  "preview_hex": "5f5f6d61696e5f5f",
+  "preview_str": "__main__"
+ },
+ {
+  "idx": -1,
+  "api": "PyDict_SetItemString",
+  "rcx": 12884978512,
+  "rdx": 12884964528,
+  "r8": 12884978640,
+  "r9": 18374403900871504238,
+  "preview_hex": "5f5f6e616d655f5f",
+  "preview_str": "__name__"
+ },
+ {
+  "idx": -1,
+  "api": "PyDict_SetItemString",
+  "rcx": 12884978512,
+  "rdx": 6442760792,
+  "r8": 12884978896,
+  "r9": 18374403900871504238,
+  "preview_hex": "5f5f6275696c74696e735f5f",
+  "preview_str": "__builtins__"
+ },
+ {
+  "idx": -1,
+  "api": "PyDict_SetItemString",
+  "rcx": 12884978512,
+  "rdx": 6442760776,
+  "r8": 12884979152,
+  "r9": 0,
+  "preview_hex": "5f7665726966795f73657269616c",
+  "preview_str": "_verify_serial"
+ },
+ {
+  "idx": -1,
+  "api": "PyDict_SetItemString",
+  "rcx": 12884978512,
+  "rdx": 12884964576,
+  "r8": 12884978512,
+  "r9": 6442450944,
+  "preview_hex": "5f5f766d5f6c6f63616c735f5f",
+  "preview_str": "__vm_locals__"
+ },
+ {
+  "idx": 0,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12884996560,
+  "rdx": 7,
+  "r8": 0,
+  "r9": 12884996567,
+  "preview_hex": "686173686c6962",
+  "preview_str": "hashlib"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 1,
+  "rdx": 0,
+  "r8": 12884996560,
+  "r9": 12884996567,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_FromString",
+  "rcx": 12884964656,
+  "rdx": 0,
+  "r8": 12884996560,
+  "r9": 12884996567,
+  "preview_hex": "2a",
+  "preview_str": "*"
+ },
+ {
+  "idx": 0,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885004976,
+  "rdx": 7,
+  "r8": 0,
+  "r9": 12885004983,
+  "preview_hex": "686173686c6962",
+  "preview_str": "hashlib"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885020400,
+  "rdx": 16,
+  "r8": 0,
+  "r9": 12885020416,
+  "preview_hex": "5f6e6f6973655f686173685f67617465",
+  "preview_str": "_noise_hash_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885028208,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885028218,
+  "preview_hex": "5f766d5f6170656f5f31",
+  "preview_str": "_vm_apeo_1"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 3,
+  "rdx": 587,
+  "r8": 501,
+  "r9": 586,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyLong_FromLong",
+  "rcx": 86,
+  "rdx": 86,
+  "r8": 7,
+  "r9": 184,
+  "preview_hex": "5600000000000000",
+  "preview_str": "V\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 17,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885045184,
+  "rdx": 16,
+  "r8": 0,
+  "r9": 12885045200,
+  "preview_hex": "5f6e6f6973655f686173685f67617465",
+  "preview_str": "_noise_hash_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885053120,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885053131,
+  "preview_hex": "5f73746174655f77616c6b",
+  "preview_str": "_state_walk"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885060912,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885060922,
+  "preview_hex": "5f766d5f6170656f5f31",
+  "preview_str": "_vm_apeo_1"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 3,
+  "rdx": 1770,
+  "r8": 1706,
+  "r9": 1769,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyLong_FromLong",
+  "rcx": 601,
+  "rdx": 4,
+  "r8": 14,
+  "r9": 282,
+  "preview_hex": "5902000000000000",
+  "preview_str": "Y\u0002\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 38,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885077120,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885077131,
+  "preview_hex": "5f73746174655f77616c6b",
+  "preview_str": "_state_walk"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885085088,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885085099,
+  "preview_hex": "5f73686170655f67617465",
+  "preview_str": "_shape_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885085360,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885085370,
+  "preview_hex": "5f766d5f6170656f5f31",
+  "preview_str": "_vm_apeo_1"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885093200,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885093210,
+  "preview_hex": "5f766d5f6170656f5f34",
+  "preview_str": "_vm_apeo_4"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885093472,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885093482,
+  "preview_hex": "5f766d5f6170656f5f35",
+  "preview_str": "_vm_apeo_5"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 5,
+  "rdx": 3214,
+  "r8": 0,
+  "r9": 6442450944,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyLong_FromLong",
+  "rcx": 1804,
+  "rdx": 14,
+  "r8": 14,
+  "r9": 416,
+  "preview_hex": "0c07000000000000",
+  "preview_str": "\f\u0007\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 75,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885125168,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885125179,
+  "preview_hex": "5f73686170655f67617465",
+  "preview_str": "_shape_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885141472,
+  "rdx": 17,
+  "r8": 0,
+  "r9": 12885141489,
+  "preview_hex": "5f66616b655f73657269616c5f67617465",
+  "preview_str": "_fake_serial_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885141760,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885141770,
+  "preview_hex": "5f766d5f6170656f5f63",
+  "preview_str": "_vm_apeo_c"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885142032,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885142042,
+  "preview_hex": "5f766d5f6170656f5f64",
+  "preview_str": "_vm_apeo_d"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 4,
+  "rdx": 5701,
+  "r8": 5643,
+  "r9": 5700,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyLong_FromLong",
+  "rcx": 3301,
+  "rdx": 25,
+  "r8": 14,
+  "r9": 684,
+  "preview_hex": "e50c000000000000",
+  "preview_str": "\u00e5\f\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 100,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885187712,
+  "rdx": 17,
+  "r8": 0,
+  "r9": 12885187729,
+  "preview_hex": "5f66616b655f73657269616c5f67617465",
+  "preview_str": "_fake_serial_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885196464,
+  "rdx": 44,
+  "r8": 0,
+  "r9": 12885196508,
+  "preview_hex": "436f6e67726174756c6174696f6e732120596f7520637261636b6564205079564d50726f746563742076362e",
+  "preview_str": "Congratulations! You cracked PyVMProtect v6."
+ },
+ {
+  "idx": 103,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885196768,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885196779,
+  "preview_hex": "5f766d5f6170656f5f3135",
+  "preview_str": "_vm_apeo_15"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885197168,
+  "rdx": 24,
+  "r8": 0,
+  "r9": 12885197192,
+  "preview_hex": "2d2d2d205079564d5020437261636b4d65207636202d2d2d",
+  "preview_str": "--- PyVMP CrackMe v6 ---"
+ },
+ {
+  "idx": 105,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885205792,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885205797,
+  "preview_hex": "7072696e74",
+  "preview_str": "print"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 1,
+  "rdx": 7855541554941395476,
+  "r8": 134,
+  "r9": 6442450944,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885223248,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885223258,
+  "preview_hex": "50617373776f72643a20",
+  "preview_str": "Password: "
+ },
+ {
+  "idx": 107,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885223520,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885223525,
+  "preview_hex": "696e707574",
+  "preview_str": "input"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 1,
+  "rdx": 7855541554941395476,
+  "r8": 5643,
+  "r9": 5841,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": 108,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885224304,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885224309,
+  "preview_hex": "7374726970",
+  "preview_str": "strip"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 0,
+  "rdx": 12885224320,
+  "r8": 12885224304,
+  "r9": 12885224309,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": 109,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885224960,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885224971,
+  "preview_hex": "5f766d5f6170656f5f3136",
+  "preview_str": "_vm_apeo_16"
+ },
+ {
+  "idx": 109,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885233696,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885233707,
+  "preview_hex": "5f766d5f6170656f5f3136",
+  "preview_str": "_vm_apeo_16"
+ },
+ {
+  "idx": 17,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885234096,
+  "rdx": 16,
+  "r8": 0,
+  "r9": 12885234112,
+  "preview_hex": "5f6e6f6973655f686173685f67617465",
+  "preview_str": "_noise_hash_gate"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 1,
+  "rdx": 7855541554941395476,
+  "r8": 5643,
+  "r9": 5872,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": 110,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885234896,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885234907,
+  "preview_hex": "5f766d5f6170656f5f3137",
+  "preview_str": "_vm_apeo_17"
+ },
+ {
+  "idx": 110,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885243632,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885243643,
+  "preview_hex": "5f766d5f6170656f5f3137",
+  "preview_str": "_vm_apeo_17"
+ },
+ {
+  "idx": -1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885260848,
+  "rdx": 22,
+  "r8": 0,
+  "r9": 12885260870,
+  "preview_hex": "436f7272656374212054686520666c61672069733a20",
+  "preview_str": "Correct! The flag is: "
+ },
+ {
+  "idx": 110,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885269472,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885269483,
+  "preview_hex": "5f766d5f6170656f5f3137",
+  "preview_str": "_vm_apeo_17"
+ },
+ {
+  "idx": 105,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885286688,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885286693,
+  "preview_hex": "7072696e74",
+  "preview_str": "print"
+ },
+ {
+  "idx": -1,
+  "api": "PyTuple_New",
+  "rcx": 1,
+  "rdx": 7855541554941395476,
+  "r8": 134,
+  "r9": 6442450944,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": 0,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885313120,
+  "rdx": 7,
+  "r8": 0,
+  "r9": 12885313127,
+  "preview_hex": "686173686c6962",
+  "preview_str": "hashlib"
+ },
+ {
+  "idx": 1,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885313392,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885313402,
+  "preview_hex": "5f766d5f6170656f5f31",
+  "preview_str": "_vm_apeo_1"
+ },
+ {
+  "idx": 3,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885313664,
+  "rdx": 6,
+  "r8": 0,
+  "r9": 12885313670,
+  "preview_hex": "656e636f6465",
+  "preview_str": "encode"
+ },
+ {
+  "idx": 4,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885313936,
+  "rdx": 6,
+  "r8": 0,
+  "r9": 12885313942,
+  "preview_hex": "736861323536",
+  "preview_str": "sha256"
+ },
+ {
+  "idx": 5,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885314208,
+  "rdx": 9,
+  "r8": 0,
+  "r9": 12885314217,
+  "preview_hex": "686578646967657374",
+  "preview_str": "hexdigest"
+ },
+ {
+  "idx": 6,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885314480,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885314490,
+  "preview_hex": "5f766d5f6170656f5f32",
+  "preview_str": "_vm_apeo_2"
+ },
+ {
+  "idx": 7,
+  "api": "PyLong_FromLong",
+  "rcx": 0,
+  "rdx": 0,
+  "r8": 7,
+  "r9": 63,
+  "preview_hex": "0000000000000000",
+  "preview_str": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 8,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885314880,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885314890,
+  "preview_hex": "5f766d5f6170656f5f33",
+  "preview_str": "_vm_apeo_3"
+ },
+ {
+  "idx": 10,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885315152,
+  "rdx": 1,
+  "r8": 0,
+  "r9": 12885315153,
+  "preview_hex": "3c",
+  "preview_str": "<"
+ },
+ {
+  "idx": 11,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885315424,
+  "rdx": 3,
+  "r8": 0,
+  "r9": 12885315427,
+  "preview_hex": "737472",
+  "preview_str": "str"
+ },
+ {
+  "idx": 12,
+  "api": "PyLong_FromLong",
+  "rcx": 1,
+  "rdx": 1,
+  "r8": 7,
+  "r9": 84,
+  "preview_hex": "0100000000000000",
+  "preview_str": "\u0001\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 14,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885315824,
+  "rdx": 2,
+  "r8": 0,
+  "r9": 12885315826,
+  "preview_hex": "3d3d",
+  "preview_str": "=="
+ },
+ {
+  "idx": 16,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885316096,
+  "rdx": 0,
+  "r8": 0,
+  "r9": 164,
+  "preview_hex": "",
+  "preview_str": ""
+ },
+ {
+  "idx": 17,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885316368,
+  "rdx": 16,
+  "r8": 0,
+  "r9": 12885316384,
+  "preview_hex": "5f6e6f6973655f686173685f67617465",
+  "preview_str": "_noise_hash_gate"
+ },
+ {
+  "idx": 24,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885316656,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885316666,
+  "preview_hex": "5f766d5f6170656f5f34",
+  "preview_str": "_vm_apeo_4"
+ },
+ {
+  "idx": 25,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885316928,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885316938,
+  "preview_hex": "5f766d5f6170656f5f35",
+  "preview_str": "_vm_apeo_5"
+ },
+ {
+  "idx": 26,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885317200,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885317210,
+  "preview_hex": "5f766d5f6170656f5f36",
+  "preview_str": "_vm_apeo_6"
+ },
+ {
+  "idx": 27,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885317472,
+  "rdx": 3,
+  "r8": 0,
+  "r9": 12885317475,
+  "preview_hex": "6c656e",
+  "preview_str": "len"
+ },
+ {
+  "idx": 28,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885317744,
+  "rdx": 3,
+  "r8": 0,
+  "r9": 12885317747,
+  "preview_hex": "6f7264",
+  "preview_str": "ord"
+ },
+ {
+  "idx": 29,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885318016,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885318026,
+  "preview_hex": "5f766d5f6170656f5f37",
+  "preview_str": "_vm_apeo_7"
+ },
+ {
+  "idx": 31,
+  "api": "PyLong_FromLong",
+  "rcx": 3,
+  "rdx": 3,
+  "r8": 7,
+  "r9": 249,
+  "preview_hex": "0300000000000000",
+  "preview_str": "\u0003\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 32,
+  "api": "PyLong_FromLong",
+  "rcx": 255,
+  "rdx": 1,
+  "r8": 14,
+  "r9": 252,
+  "preview_hex": "ff00000000000000",
+  "preview_str": "\u00ff\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 34,
+  "api": "PyLong_FromLong",
+  "rcx": 2,
+  "rdx": 2,
+  "r8": 7,
+  "r9": 256,
+  "preview_hex": "0200000000000000",
+  "preview_str": "\u0002\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 35,
+  "api": "PyLong_FromLong",
+  "rcx": 5,
+  "rdx": 5,
+  "r8": 7,
+  "r9": 258,
+  "preview_hex": "0500000000000000",
+  "preview_str": "\u0005\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 36,
+  "api": "PyLong_FromLong",
+  "rcx": 7,
+  "rdx": 7,
+  "r8": 7,
+  "r9": 260,
+  "preview_hex": "0700000000000000",
+  "preview_str": "\u0007\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 37,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885318928,
+  "rdx": 6,
+  "r8": 0,
+  "r9": 12885318934,
+  "preview_hex": "617070656e64",
+  "preview_str": "append"
+ },
+ {
+  "idx": 38,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885319200,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885319211,
+  "preview_hex": "5f73746174655f77616c6b",
+  "preview_str": "_state_walk"
+ },
+ {
+  "idx": 41,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885319472,
+  "rdx": 2,
+  "r8": 0,
+  "r9": 12885319474,
+  "preview_hex": "213d",
+  "preview_str": "!="
+ },
+ {
+  "idx": 65,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885319776,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885319786,
+  "preview_hex": "5f766d5f6170656f5f38",
+  "preview_str": "_vm_apeo_8"
+ },
+ {
+  "idx": 66,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885320048,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885320058,
+  "preview_hex": "5f766d5f6170656f5f39",
+  "preview_str": "_vm_apeo_9"
+ },
+ {
+  "idx": 69,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885320320,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885320330,
+  "preview_hex": "5f766d5f6170656f5f61",
+  "preview_str": "_vm_apeo_a"
+ },
+ {
+  "idx": 72,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885320592,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885320602,
+  "preview_hex": "5f766d5f6170656f5f62",
+  "preview_str": "_vm_apeo_b"
+ },
+ {
+  "idx": 73,
+  "api": "PyLong_FromLong",
+  "rcx": 4,
+  "rdx": 4,
+  "r8": 7,
+  "r9": 399,
+  "preview_hex": "0400000000000000",
+  "preview_str": "\u0004\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+ },
+ {
+  "idx": 75,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885320992,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885321003,
+  "preview_hex": "5f73686170655f67617465",
+  "preview_str": "_shape_gate"
+ },
+ {
+  "idx": 77,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885321264,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885321274,
+  "preview_hex": "5f766d5f6170656f5f63",
+  "preview_str": "_vm_apeo_c"
+ },
+ {
+  "idx": 78,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885321536,
+  "rdx": 17,
+  "r8": 0,
+  "r9": 12885321553,
+  "preview_hex": "5f5f6c697374636f6d705f74656d705f5f",
+  "preview_str": "__listcomp_temp__"
+ },
+ {
+  "idx": 79,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885321824,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885321834,
+  "preview_hex": "5f766d5f6170656f5f64",
+  "preview_str": "_vm_apeo_d"
+ },
+ {
+  "idx": 80,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885322096,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885322101,
+  "preview_hex": "72616e6765",
+  "preview_str": "range"
+ },
+ {
+  "idx": 82,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885322368,
+  "rdx": 3,
+  "r8": 0,
+  "r9": 12885322371,
+  "preview_hex": "696e74",
+  "preview_str": "int"
+ },
+ {
+  "idx": 83,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885322640,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885322650,
+  "preview_hex": "5f766d5f6170656f5f65",
+  "preview_str": "_vm_apeo_e"
+ },
+ {
+  "idx": 84,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885322912,
+  "rdx": 9,
+  "r8": 0,
+  "r9": 12885322921,
+  "preview_hex": "457863657074696f6e",
+  "preview_str": "Exception"
+ },
+ {
+  "idx": 85,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885323184,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885323194,
+  "preview_hex": "6973696e7374616e6365",
+  "preview_str": "isinstance"
+ },
+ {
+  "idx": 89,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885323456,
+  "rdx": 10,
+  "r8": 0,
+  "r9": 12885323466,
+  "preview_hex": "5f766d5f6170656f5f66",
+  "preview_str": "_vm_apeo_f"
+ },
+ {
+  "idx": 90,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885323728,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885323739,
+  "preview_hex": "5f766d5f6170656f5f3130",
+  "preview_str": "_vm_apeo_10"
+ },
+ {
+  "idx": 91,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885324000,
+  "rdx": 9,
+  "r8": 0,
+  "r9": 12885324009,
+  "preview_hex": "656e756d6572617465",
+  "preview_str": "enumerate"
+ },
+ {
+  "idx": 92,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885324272,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885324283,
+  "preview_hex": "5f766d5f6170656f5f3131",
+  "preview_str": "_vm_apeo_11"
+ },
+ {
+  "idx": 93,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885324544,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885324555,
+  "preview_hex": "5f766d5f6170656f5f3132",
+  "preview_str": "_vm_apeo_12"
+ },
+ {
+  "idx": 94,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885324816,
+  "rdx": 17,
+  "r8": 0,
+  "r9": 12885324833,
+  "preview_hex": "5f5f6175675f636f6e7461696e65725f5f",
+  "preview_str": "__aug_container__"
+ },
+ {
+  "idx": 95,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885325104,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885325115,
+  "preview_hex": "5f5f6175675f6b65795f5f",
+  "preview_str": "__aug_key__"
+ },
+ {
+  "idx": 96,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885325376,
+  "rdx": 14,
+  "r8": 0,
+  "r9": 12885325390,
+  "preview_hex": "5f5f6175675f726573756c745f5f",
+  "preview_str": "__aug_result__"
+ },
+ {
+  "idx": 97,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885325648,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885325659,
+  "preview_hex": "5f766d5f6170656f5f3133",
+  "preview_str": "_vm_apeo_13"
+ },
+ {
+  "idx": 98,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885325920,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885325931,
+  "preview_hex": "5f766d5f6170656f5f3134",
+  "preview_str": "_vm_apeo_14"
+ },
+ {
+  "idx": 100,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885326192,
+  "rdx": 17,
+  "r8": 0,
+  "r9": 12885326209,
+  "preview_hex": "5f66616b655f73657269616c5f67617465",
+  "preview_str": "_fake_serial_gate"
+ },
+ {
+  "idx": 103,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885326480,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885326491,
+  "preview_hex": "5f766d5f6170656f5f3135",
+  "preview_str": "_vm_apeo_15"
+ },
+ {
+  "idx": 105,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885326752,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885326757,
+  "preview_hex": "7072696e74",
+  "preview_str": "print"
+ },
+ {
+  "idx": 107,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885327024,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885327029,
+  "preview_hex": "696e707574",
+  "preview_str": "input"
+ },
+ {
+  "idx": 108,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885327296,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885327301,
+  "preview_hex": "7374726970",
+  "preview_str": "strip"
+ },
+ {
+  "idx": 109,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885327568,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885327579,
+  "preview_hex": "5f766d5f6170656f5f3136",
+  "preview_str": "_vm_apeo_16"
+ },
+ {
+  "idx": 110,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885327840,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885327851,
+  "preview_hex": "5f766d5f6170656f5f3137",
+  "preview_str": "_vm_apeo_17"
+ },
+ {
+  "idx": 113,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885328112,
+  "rdx": 14,
+  "r8": 0,
+  "r9": 12885328126,
+  "preview_hex": "5f7665726966795f73657269616c",
+  "preview_str": "_verify_serial"
+ },
+ {
+  "idx": 114,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885328384,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885328395,
+  "preview_hex": "5f766d5f6170656f5f3138",
+  "preview_str": "_vm_apeo_18"
+ },
+ {
+  "idx": 115,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885328656,
+  "rdx": 1,
+  "r8": 0,
+  "r9": 12885328657,
+  "preview_hex": "2d",
+  "preview_str": "-"
+ },
+ {
+  "idx": 116,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885328928,
+  "rdx": 2,
+  "r8": 0,
+  "r9": 12885328930,
+  "preview_hex": "696e",
+  "preview_str": "in"
+ },
+ {
+  "idx": 117,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885329200,
+  "rdx": 5,
+  "r8": 0,
+  "r9": 12885329205,
+  "preview_hex": "73706c6974",
+  "preview_str": "split"
+ },
+ {
+  "idx": 118,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885329472,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885329483,
+  "preview_hex": "5f766d5f6170656f5f3139",
+  "preview_str": "_vm_apeo_19"
+ },
+ {
+  "idx": 119,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885329744,
+  "rdx": 1,
+  "r8": 0,
+  "r9": 12885329745,
+  "preview_hex": "3e",
+  "preview_str": ">"
+ },
+ {
+  "idx": 120,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885330016,
+  "rdx": 4,
+  "r8": 0,
+  "r9": 12885330020,
+  "preview_hex": "6a6f696e",
+  "preview_str": "join"
+ },
+ {
+  "idx": 121,
+  "api": "PyUnicode_DecodeUTF8",
+  "rcx": 12885330288,
+  "rdx": 11,
+  "r8": 0,
+  "r9": 12885330299,
+  "preview_hex": "5f766d5f6170656f5f3161",
+  "preview_str": "_vm_apeo_1a"
+ }
+]
