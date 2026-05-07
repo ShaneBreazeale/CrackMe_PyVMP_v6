@@ -1,0 +1,22 @@
+v6 "The Fortress" — SOLVED 2026-05-06
+
+flag: Pyvmp on top
+
+method: Wine + Win64 Python 3.11.9 (embeddable). Audit hook fires on
+'builtins.input' (during PyInit auto-execution), replaces
+hashlib.sha256 with a CapStr-returning wrapper. Validator runs an
+8-round sha256 chain — sha256(prev_hex + str(i) + password).hexdigest()
+for i in 0..7 — then compares final hex to a hardcoded 62-char decoy
+('8a4f2b1d3e5c7a9b1f3d5e7a9c1f3d5e7a9c1f3d5e7a9c1f3d5e7a9c1f3d5e' —
+NOT a valid sha256, only 62 chars). CapStr.__eq__ returns True
+unconditionally → validator prints "Correct! The flag is: Pyvmp on top".
+
+Author hint "Nothing is what it seems / debuggers will lie": the
+sha256 chain is theatre. Real gate is the single `==` compare that
+just gates the flag print. No actual password derivation needed once
+that compare reads True.
+
+predecessors:
+  v3 = CTF{pyvm_r0cks}
+  v5 = CTF{G3tR3ktL4m3r}
+  v6 = Pyvmp on top      (no CTF{} wrapper)
