@@ -487,6 +487,17 @@ def on_code(uc, addr, size, _):
                         preview = raw[:z] if z >= 0 else raw
                     except Exception:
                         pass
+                # For SetItemString/SetAttrString — value is in R8.
+                # Probe value object for printable bytes (PyUnicode internals at +0x30)
+                if "Set" in api and r8:
+                    try:
+                        vblob = bytes(uc.mem_read(r8, 0x100))
+                        # If it looks like PyUnicode (compact), try +0x30 (data offset)
+                        vm = re.search(rb'[\x20-\x7e]{8,}', vblob)
+                        if vm:
+                            preview = preview + b" =VAL=> " + vm.group(0)[:80]
+                    except Exception:
+                        pass
             api_calls.append((cur_idx, api, rcx, rdx, r8, r9, preview))
             ptr = bump_alloc(0x80)
             try:
